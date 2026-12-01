@@ -1,0 +1,18 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+.pytest_cache/
+build/
+dist/
+wheels/
+*.egg-info
+
+# Secrets and student data
+.env
+.env.*
+data/
+*.db
+
+# Virtual environments
+.venv/
+/grading/
