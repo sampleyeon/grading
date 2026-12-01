@@ -3,7 +3,13 @@ import sqlite3
 import pandas as pd
 import pytest
 
-from grading import calculate_grades, initialize_database, load_source
+from grading import (
+    calculate_grades,
+    filter_students,
+    grade_distribution,
+    initialize_database,
+    load_source,
+)
 
 
 def source_frame(rows):
@@ -82,3 +88,27 @@ def test_database_table_is_created_without_input_data(tmp_path):
 def test_missing_columns_are_rejected():
     with pytest.raises(ValueError, match="필수 컬럼"):
         calculate_grades(pd.DataFrame({"sid": [1]}))
+
+
+def test_lookup_accepts_either_field_and_requires_both_when_supplied():
+    students = pd.DataFrame([
+        {"sid": "101", "name": "Kim"},
+        {"sid": "102", "name": "Kim"},
+        {"sid": "103", "name": "Lee"},
+    ])
+
+    assert filter_students(students, sid="101")["sid"].tolist() == ["101"]
+    assert filter_students(students, name="Kim")["sid"].tolist() == ["101", "102"]
+    assert filter_students(students, sid="101", name="Lee").empty
+    assert filter_students(students).empty
+
+
+def test_grade_distribution_includes_counts_percentages_and_labels():
+    grades = pd.Series(["A", "A", "B", "F"], name="grade")
+
+    distribution = grade_distribution(grades)
+
+    assert distribution["grade"].tolist() == ["A", "B", "C", "F"]
+    assert distribution["count"].tolist() == [2, 1, 0, 1]
+    assert distribution["percentage"].tolist() == [50.0, 25.0, 0.0, 25.0]
+    assert distribution["label"].tolist() == ["2명 (50.0%)", "1명 (25.0%)", "0명 (0.0%)", "1명 (25.0%)"]

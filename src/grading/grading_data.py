@@ -52,6 +52,40 @@ def calculate_grades(source: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def filter_students(
+    students: pd.DataFrame, sid: str = "", name: str = ""
+) -> pd.DataFrame:
+    """Filter students by either supplied identifier; combine supplied filters."""
+    sid = sid.strip()
+    name = name.strip()
+    if not sid and not name:
+        return students.iloc[0:0]
+
+    match = pd.Series(True, index=students.index)
+    if sid:
+        match &= students["sid"].astype(str).str.strip() == sid
+    if name:
+        match &= students["name"].astype(str).str.strip() == name
+    return students[match]
+
+
+def grade_distribution(grades: pd.Series) -> pd.DataFrame:
+    """Return grade counts, percentages, and chart-ready labels."""
+    counts = grades.value_counts().reindex(["A", "B", "C", "F"], fill_value=0)
+    total = int(counts.sum())
+    result = pd.DataFrame({"grade": counts.index, "count": counts.values})
+    result["percentage"] = (
+        result["count"].div(total).mul(100).round(1) if total else 0.0
+    )
+    result["label"] = result.apply(
+        lambda row: f"{row['count']}명 ({row['percentage']:.1f}%)", axis=1
+    )
+    result["grade_label"] = result.apply(
+        lambda row: f"{row['grade']} · {row['label']}", axis=1
+    )
+    return result
+
+
 def load_source(path: Path = DATA_PATH) -> pd.DataFrame:
     """Read CSV or Excel input based on extension."""
     if not path.exists():

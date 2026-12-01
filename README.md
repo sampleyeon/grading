@@ -23,4 +23,14 @@ uv run streamlit run app.py --server.address 0.0.0.0
 
 DB는 프로젝트 루트의 `stat2030.db`, 테이블은 `grades`입니다. 재실행할 때마다 CSV가 있으면 성적을 다시 계산해 테이블을 갱신합니다.
 
+터미널에서 DB 스키마와 성적 내용을 확인할 수 있습니다.
+
+```bash
+cd /home/kilroy/prj/grading
+sqlite3 stat2030.db '.schema grades'
+sqlite3 -header -column stat2030.db 'SELECT sid, name, mid, fin, att, hw, total, rank, grade FROM grades ORDER BY rank, sid;'
+```
+
+`sqlite3` 명령이 없다면 Ubuntu에서 `sudo apt install sqlite3`로 설치할 수 있습니다.
+
 등급은 학급 인원에서 각 누적 상한의 내림 정수석을 사용합니다(A 최대 30%, A+B 최대 70%, A+B+C 최대 95%). 점수가 같은 학생은 학번 오름차순으로 등급 자리를 배정하고, 순위는 공동순위(`method=min`)로 계산합니다. 출석 0점 또는 과제 0점인 학생은 항상 F이며, 이 학생들은 A/B/C 정원 배정 대상에서 제외합니다. 따라서 강제 F 비율 때문에 A/B/C가 상한보다 적을 수 있습니다.
