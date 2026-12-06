@@ -34,3 +34,13 @@ sqlite3 -header -column stat2030.db 'SELECT sid, name, mid, fin, att, hw, total,
 `sqlite3` 명령이 없다면 Ubuntu에서 `sudo apt install sqlite3`로 설치할 수 있습니다.
 
 등급은 학급 인원에서 각 누적 상한의 내림 정수석을 사용합니다(A 최대 30%, A+B 최대 70%, A+B+C 최대 95%). 점수가 같은 학생은 학번 오름차순으로 등급 자리를 배정하고, 순위는 공동순위(`method=min`)로 계산합니다. 출석 0점 또는 과제 0점인 학생은 항상 F이며, 이 학생들은 A/B/C 정원 배정 대상에서 제외합니다. 따라서 강제 F 비율 때문에 A/B/C가 상한보다 적을 수 있습니다.
+
+## 데이터 처리 및 검증
+
+- 실제 성적 파일(`data/scr.csv`)은 개인정보라서 저장소에 올리지 않습니다. `.gitignore`가 `data/`와 `*.db`를 제외합니다.
+- 이번 실습에서는 실제 성적 파일을 받지 않았습니다.
+- 그래서 가상의 학생 20명 데이터로 앱을 확인했습니다.
+  - 등급 분포: A 6명, B 8명, C 4명, F 2명
+  - 결석 7회(출석 0점)인 학생과 과제 0점인 학생은 모두 F
+  - `uv run pytest -q` 테스트 통과
+- 실제 데이터로 실행하려면 `sid,name,dept,mid,fin,absent,hw` 헤더가 있는 파일을 `data/scr.csv`에 두고 `stat2030.db`를 지운 뒤 앱을 실행합니다.
